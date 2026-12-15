@@ -15,20 +15,22 @@ settings:
     DEVELOPMENT_TEAM: ""
 
 targets:
+  # Modules are static libraries on purpose: the release workflow signs with a
+  # manually specified provisioning profile, and Xcode refuses to archive when
+  # that profile is pushed onto a framework target. Static libraries carry no
+  # profile, so only the two app targets get signed.
   HiddenOnesKit:
-    type: framework
+    type: library.static
     platform: iOS
     sources:
       - path: Sources/Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.kit
-        GENERATE_INFOPLIST_FILE: YES
-        SKIP_INSTALL: YES
         DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
 
   CoreEchoCore:
-    type: framework
+    type: library.static
     platform: iOS
     sources:
       - path: Sources/CoreEchoCore
@@ -36,8 +38,7 @@ targets:
       - target: HiddenOnesKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.coreecho.core
-        GENERATE_INFOPLIST_FILE: YES
+        DEFINES_MODULE: YES
         SKIP_INSTALL: YES
 
   CoreEcho:
@@ -83,7 +84,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
 
   Silent144Core:
-    type: framework
+    type: library.static
     platform: iOS
     sources:
       - path: Sources/Silent144Core
@@ -91,8 +92,7 @@ targets:
       - target: HiddenOnesKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.silent144.core
-        GENERATE_INFOPLIST_FILE: YES
+        DEFINES_MODULE: YES
         SKIP_INSTALL: YES
 
   Silent144:
