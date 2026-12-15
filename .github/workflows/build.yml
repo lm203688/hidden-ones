@@ -75,10 +75,19 @@ jobs:
           mkdir -p shots
           xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          # First boot spends minutes in LaunchServices migration; screenshotting
+          # before SpringBoard settles captures a black frame.
+          sleep 20
           xcrun simctl install "${{ steps.sim.outputs.udid }}" build/Build/Products/Debug-iphonesimulator/CoreEcho.app
           xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.coreecho
-          sleep 8
+          sleep 12
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/core-echo.png
+          for i in 1 2 3; do
+            SIZE=$(stat -f%z shots/core-echo.png)
+            if [ "$SIZE" -gt 60000 ]; then break; fi
+            sleep 8
+            xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/core-echo.png
+          done
           xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.coreecho || true
 
       - name: Capture Silent 144 screenshot
@@ -87,7 +96,7 @@ jobs:
           mkdir -p shots
           xcrun simctl install "${{ steps.sim.outputs.udid }}" build/Build/Products/Debug-iphonesimulator/Silent144.app
           xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144
-          sleep 8
+          sleep 10
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/silent-144.png
           xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 || true
           xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 -previewBattle -withTowers -withWave

@@ -412,6 +412,7 @@ struct BattleView: View {
                              filled: true) {
                 model.nextWave()
             }
+            .frame(height: 64)
 
             InstrumentButton(title: "Silence",
                              subtitle: battle.abilityCooldown > 0
@@ -421,9 +422,9 @@ struct BattleView: View {
                              enabled: battle.abilityCooldown <= 0 && battle.phase == .wave) {
                 model.useSilence()
             }
-            .frame(width: 132)
+            .frame(width: 132, height: 64)
         }
-        .frame(minHeight: 92)
+        .frame(height: 64)
     }
 
     // MARK: - Result
