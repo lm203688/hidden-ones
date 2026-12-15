@@ -274,5 +274,10 @@ extension Battle {
     public func grantSilenceForPreview(_ amount: Double) {
         silence += amount
     }
+
+    /// CI screenshot hook: keep a deep wave alive long enough to be captured.
+    public func grantIntegrityForPreview(_ amount: Double) {
+        integrity += amount
+    }
 }
 #endif

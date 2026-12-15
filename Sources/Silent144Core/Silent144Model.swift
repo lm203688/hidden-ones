@@ -128,3 +128,14 @@ public final class Silent144Model: ObservableObject {
         objectWillChange.send()
     }
 }
+
+#if DEBUG
+extension Silent144Model {
+    /// Store-screenshot hook: seed the campaign ladder so the chart is not a
+    /// column of locked rows. Never reachable from a Release build.
+    public func seedProgressForPreview(_ seeded: Silent144Progress) {
+        progress = seeded
+        objectWillChange.send()
+    }
+}
+#endif

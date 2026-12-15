@@ -32,21 +32,85 @@ struct RootView: View {
         .onAppear(perform: handlePreviewArguments)
     }
 
-    /// QA hook: CI launches the app with `-previewBattle` so the screenshot
-    /// shows a live field rather than an empty chart.
+    /// QA hook: CI launches the app with `--screen=campaign|battle|late` so the
+    /// capture shows a live field or a worked-through campaign rather than an
+    /// empty chart. The older `-previewBattle` flags still work.
     private func handlePreviewArguments() {
         let args = CommandLine.arguments
-        guard args.contains("-previewBattle"), model.battle == nil else { return }
-        model.start()
-        if args.contains("-withTowers") {
-            #if DEBUG
-            model.battle?.grantSilenceForPreview(300)
-            #endif
-            for (pad, kind) in [(2, TowerKind.sonar), (4, TowerKind.damper), (6, TowerKind.resonator)] {
-                model.place(pad: pad, kind: kind)
+        let screen = args.first { $0.hasPrefix("--screen=") }?
+            .replacingOccurrences(of: "--screen=", with: "")
+
+        switch screen {
+        case "campaign":
+            seedCampaign()
+        case "battle":
+            openField(mapIndex: 0,
+                      towers: [(2, .sonar), (4, .damper), (6, .resonator)],
+                      waves: 3,
+                      upgradeRounds: 0)
+        case "late":
+            seedCampaign()
+            openField(mapIndex: 4,
+                      towers: [(1, .sonar), (2, .resonator), (3, .damper), (4, .sonar), (5, .sonar)],
+                      waves: 10,
+                      upgradeRounds: 1)
+        default:
+            guard args.contains("-previewBattle"), model.battle == nil else { return }
+            model.start()
+            if args.contains("-withTowers") {
+                #if DEBUG
+                model.battle?.grantSilenceForPreview(300)
+                #endif
+                for (pad, kind) in [(2, TowerKind.sonar), (4, TowerKind.damper), (6, TowerKind.resonator)] {
+                    model.place(pad: pad, kind: kind)
+                }
             }
+            if args.contains("-withWave") { model.nextWave() }
         }
-        if args.contains("-withWave") { model.nextWave() }
+    }
+
+    private func seedCampaign() {
+        #if DEBUG
+        var seeded = Silent144Progress()
+        seeded.unlockedMaps = 9
+        seeded.cleared = [0, 1, 2, 3, 4, 5]
+        seeded.bestWave = [6: 12, 7: 4, 8: 17]
+        model.seedProgressForPreview(seeded)
+        if model.maps.count > 6 { model.select(model.maps[6]) }
+        model.setDifficulty(.signal)
+        #endif
+    }
+
+    private func openField(mapIndex: Int,
+                           towers: [(Int, TowerKind)],
+                           waves: Int,
+                           upgradeRounds: Int) {
+        guard model.battle == nil else { return }
+        if mapIndex < model.maps.count { model.select(model.maps[mapIndex]) }
+        model.start()
+        #if DEBUG
+        model.battle?.grantSilenceForPreview(900)
+        #endif
+        for (pad, kind) in towers { model.place(pad: pad, kind: kind) }
+        for _ in 0..<upgradeRounds {
+            for tower in model.battle?.towers ?? [] { model.upgrade(towerID: tower.id) }
+        }
+        // Play the earlier waves at 10x so the capture lands mid-campaign, not on
+        // wave one. The clock is the only thing spent; the field is real.
+        for _ in 0..<waves {
+            model.nextWave()
+            for _ in 0..<260 {
+                model.tick(0.1)
+                if model.battle?.phase != .wave { break }
+            }
+            #if DEBUG
+            if let battle = model.battle, battle.integrity <= 2 {
+                battle.grantIntegrityForPreview(6)
+            }
+            #endif
+        }
+        model.nextWave()
+        for _ in 0..<30 { model.tick(0.1) }
     }
 }
 

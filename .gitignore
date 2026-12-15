@@ -5,7 +5,6 @@ DerivedData/
 *.xcworkspace
 *.xcresult
 TestResults.xcresult
-shots/
 xcuserdata/
 *.p8
 *.mobileprovision

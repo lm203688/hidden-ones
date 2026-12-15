@@ -1,0 +1,112 @@
+name: Shots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    name: Twin store screenshot sets
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build both apps for simulator
+        run: |
+          set -o pipefail
+          for SCHEME in CoreEcho Silent144; do
+            echo "::group::build $SCHEME"
+            xcodebuild -project HiddenOnes.xcodeproj -scheme "$SCHEME" -configuration Debug \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > "sim-$SCHEME.log" 2>&1 \
+              || (grep -n "error:" "sim-$SCHEME.log" | head -30; tail -20 "sim-$SCHEME.log"; exit 1)
+            echo "::endgroup::"
+          done
+          ls -d build/Build/Products/Debug-iphonesimulator/*.app
+
+      - name: Capture iPhone and iPad screens
+        run: |
+          set -euo pipefail
+          CORE=build/Build/Products/Debug-iphonesimulator/CoreEcho.app
+          SILENT=build/Build/Products/Debug-iphonesimulator/Silent144.app
+          CORE_ID=com.lixing.hiddenones.coreecho
+          SILENT_ID=com.lixing.hiddenones.silent144
+          mkdir -p shots
+
+          guarded () { perl -e 'alarm shift; exec @ARGV' "$@"; }
+
+          pick () {
+            xcrun simctl list devices available -j \
+              | jq -r --arg n "$1" '.devices | to_entries[] | .value[] | select(.name==$n and .isAvailable) | .udid' \
+              | head -1
+          }
+
+          boot () {
+            echo "::group::boot $1"
+            UDID=$(pick "$1")
+            test -n "$UDID" || { echo "no simulator named $1"; xcrun simctl list devices available | head -40; exit 1; }
+            guarded 60 xcrun simctl boot "$UDID" || true
+            guarded 300 xcrun simctl bootstatus "$UDID" -b || echo "bootstatus timed out, continuing"
+            sleep 15
+            guarded 180 xcrun simctl install "$UDID" "$CORE"
+            guarded 180 xcrun simctl install "$UDID" "$SILENT"
+            echo "::endgroup::"
+          }
+
+          shoot () {
+            BUNDLE="$1"; SCREEN="$2"; OUT="$3"; SETTLE="${4:-5}"
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            guarded 60 xcrun simctl launch "$UDID" "$BUNDLE" "--screen=$SCREEN" || true
+            sleep "$SETTLE"
+            guarded 60 xcrun simctl io "$UDID" screenshot "shots/$OUT"
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            echo "captured $OUT"
+          }
+
+          run_set () {
+            PREFIX="$1"
+            shoot "$CORE_ID" live  "${PREFIX}-core-live.png"
+            shoot "$CORE_ID" deep  "${PREFIX}-core-deep.png"
+            shoot "$CORE_ID" core  "${PREFIX}-core-reached.png" 6
+            shoot "$SILENT_ID" campaign "${PREFIX}-silent-campaign.png"
+            shoot "$SILENT_ID" battle   "${PREFIX}-silent-battle.png" 7
+            shoot "$SILENT_ID" late     "${PREFIX}-silent-late.png" 7
+          }
+
+          boot "iPhone 16 Pro Max"
+          run_set iphone
+          xcrun simctl shutdown "$UDID" 2>/dev/null || true
+
+          boot "iPad Pro 13-inch (M4)"
+          run_set ipad
+
+          for f in shots/*.png; do
+            echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | tail -2 | tr -d '\n') $(stat -f%z "$f")"
+          done
+
+      - name: Commit screenshots
+        if: always()
+        run: |
+          git config user.email 463102527@qq.com
+          git config user.name "Hidden Ones CI"
+          git add shots
+          git commit -m "shots: simulator captures" || echo "no screenshot change"
+          git push || echo "push skipped"
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: warn
+          retention-days: 14
