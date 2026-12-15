@@ -202,8 +202,12 @@ extension DeadMoundModel {
             }
             ticks += 1
         }
-        if !holdLevelUp && r.phase == .levelUp {
-            autoPick(r)
+        if !holdLevelUp {
+            var guardCount = 0
+            while r.phase == .levelUp && guardCount < 24 {
+                autoPick(r)
+                guardCount += 1
+            }
         }
         r.setMove(0, 0)
     }
