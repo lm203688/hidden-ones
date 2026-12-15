@@ -81,7 +81,7 @@ public final class ResonanceSynth {
         let node = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
             let frames = Int(frameCount)
-            let dt = 1.0 / p.sampleRateConstant
+            let dt = 1.0 / 44_100
 
             let targetMaster: Float = p.running ? p.masterGain : 0
             let beatInterval = 60.0 / max(20.0, p.bpm)
@@ -158,8 +158,4 @@ public final class ResonanceSynth {
     private func rampMaster(to value: Float) {
         params.masterGain = value
     }
-}
-
-private extension ResonanceSynth.Params {
-    var sampleRateConstant: Double { 44_100 }
 }
