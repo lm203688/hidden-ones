@@ -70,6 +70,12 @@ public enum Typo {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
+    /// Big readings use proportional digits: slashed monospaced zeros read as
+    /// noise at display sizes.
+    public static func readout(_ size: CGFloat, weight: Font.Weight = .light) -> Font {
+        .system(size: size, weight: weight, design: .default)
+    }
+
     public static func label(_ size: CGFloat = 11, weight: Font.Weight = .medium) -> Font {
         .system(size: size, weight: weight, design: .monospaced)
     }

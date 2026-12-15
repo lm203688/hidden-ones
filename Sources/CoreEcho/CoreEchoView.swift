@@ -26,11 +26,11 @@ struct CoreEchoView: View {
                 .ignoresSafeArea()
                 .opacity(0.9)
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 header
                 depthBlock
-                bandTrack
-                Spacer(minLength: 4)
+                shaft
+                Spacer(minLength: 2)
                 upgrades
                 controls
             }
@@ -92,7 +92,7 @@ struct CoreEchoView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(Int(model.state.depth))")
-                    .font(Typo.number(54, weight: .light))
+                    .font(Typo.readout(52, weight: .light))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink)
                     .contentTransition(.numericText())
@@ -126,26 +126,32 @@ struct CoreEchoView: View {
         }
     }
 
-    // MARK: - Band track
+    // MARK: - Shaft
 
-    private var bandTrack: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 3) {
-                ForEach(0..<CoreEchoConfig.bandCount, id: \.self) { i in
-                    Rectangle()
-                        .fill(i < model.bandIndex ? accent.color(0.55)
-                              : (i == model.bandIndex ? accent.color(0.95) : Palette.hairline.opacity(0.6)))
-                        .frame(height: i == model.bandIndex ? 7 : 4)
-                        .animation(Motion.snap, value: model.bandIndex)
-                }
-            }
-            .frame(height: 8, alignment: .bottom)
+    private var strataLayers: [StrataCrossSection.Layer] {
+        CoreEchoConfig.bandNames.enumerated().map { index, name in
+            // Irregular thicknesses read as real rock, a uniform grid reads as UI.
+            let weight = 1.0 + Double((index * 7) % 5) * 0.22
+            return StrataCrossSection.Layer(id: index, name: name, weight: weight)
+        }
+    }
 
-            Ruler(ticks: CoreEchoConfig.nodeCount, accent: accent, highlighted: model.depth01)
-                .frame(height: 14)
+    private var shaft: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            StrataCrossSection(
+                layers: strataLayers,
+                accent: accent,
+                progress: model.depth01,
+                nodesClaimed: model.state.claimedNodes,
+                nodeCount: CoreEchoConfig.nodeCount,
+                heat: model.state.heat
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: 236)
+            .padding(.top, 4)
 
             HStack {
-                Text("\(model.state.claimedNodes)/\(CoreEchoConfig.nodeCount) NODES")
+                Text("\(model.state.claimedNodes)/\(CoreEchoConfig.nodeCount) NODES OPEN")
                     .font(Typo.label(8))
                     .tracking(1.2)
                     .foregroundStyle(Palette.inkFaint)

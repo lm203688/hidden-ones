@@ -152,11 +152,11 @@ public struct InstrumentButton: View {
                     Text(title.uppercased())
                         .font(Typo.label(12, weight: .semibold))
                         .tracking(1.2)
-                        .foregroundStyle(enabled ? (filled ? Palette.void : accent.color) : Palette.inkFaint)
+                        .foregroundStyle(filled ? (enabled ? Palette.void : Palette.inkFaint) : (enabled ? accent.color : Palette.inkDim.opacity(0.75)))
                     if let subtitle {
                         Text(subtitle)
                             .font(Typo.number(10))
-                            .foregroundStyle(enabled ? Palette.inkDim : Palette.inkFaint.opacity(0.7))
+                            .foregroundStyle(enabled ? Palette.inkDim : Palette.inkFaint.opacity(0.85))
                     }
                 }
                 Spacer(minLength: 0)
