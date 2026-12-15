@@ -130,6 +130,22 @@ struct BattleView: View {
                             handleTap(at: value.location, size: geo.size)
                         }
                 )
+
+                if let battle {
+                    VStack {
+                        Spacer()
+                        HStack(alignment: .bottom, spacing: 10) {
+                            waveStrip(battle)
+                            Spacer(minLength: 0)
+                            Text("\(battle.enemies.count) CONTACT\(battle.enemies.count == 1 ? "" : "S")")
+                                .font(Typo.number(7.5))
+                                .foregroundStyle(Palette.inkFaint)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 8)
+                    }
+                    .allowsHitTesting(false)
+                }
             }
             .background(Palette.panel.opacity(0.55))
             .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
@@ -465,6 +481,17 @@ struct BattleView: View {
     }
 
     // MARK: - Geometry
+
+    private func waveStrip(_ battle: Battle) -> some View {
+        HStack(spacing: 2) {
+            ForEach(0..<battle.totalWaves, id: \.self) { index in
+                Rectangle()
+                    .fill(index < battle.wavesStarted ? accent.color(0.85) : Palette.hairline.opacity(0.45))
+                    .frame(width: 4, height: index % 5 == 4 ? 12 : 7)
+            }
+        }
+        .frame(height: 12, alignment: .bottom)
+    }
 
     private func fieldExtent(_ size: CGSize) -> CGFloat {
         min(size.width - fieldMargin * 2, size.height - fieldMargin * 2)
