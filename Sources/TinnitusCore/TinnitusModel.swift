@@ -235,6 +235,12 @@ public struct TinnitusScore: Equatable, Sendable {
     public let similarity: Double
     public let passed: Bool
     public let stars: Int
+
+    public init(similarity: Double, passed: Bool, stars: Int) {
+        self.similarity = similarity
+        self.passed = passed
+        self.stars = stars
+    }
 }
 
 public enum TinnitusScoring {
