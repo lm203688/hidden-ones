@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Generate, test, screenshot
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone" | head -8
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+import json, sys
+data = json.load(sys.stdin)['devices']
+cands = [d for runtime in data.values() for d in runtime if d.get('isAvailable') and 'iPhone' in d['name']]
+cands.sort(key=lambda d: d['name'])
+print(cands[-1]['udid'])
+")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Using $UDID"
+
+      - name: Unit tests
+        run: |
+          set -euo pipefail
+          xcodebuild test \
+            -project HiddenOnes.xcodeproj \
+            -scheme CoreEcho \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build for simulator
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme CoreEcho \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Capture a screenshot
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          xcrun simctl install "${{ steps.sim.outputs.udid }}" build/Build/Products/Debug-iphonesimulator/CoreEcho.app
+          xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.coreecho
+          sleep 8
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/core-echo.png
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-echo-screenshots
+          path: shots
+          if-no-files-found: warn
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults.xcresult
+          if-no-files-found: ignore

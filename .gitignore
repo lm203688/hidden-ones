@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+*.xcresult
+TestResults.xcresult
+shots/
+xcuserdata/
+*.p8
+*.mobileprovision
