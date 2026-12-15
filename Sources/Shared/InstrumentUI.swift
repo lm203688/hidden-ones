@@ -156,7 +156,9 @@ public struct InstrumentButton: View {
                     if let subtitle {
                         Text(subtitle)
                             .font(Typo.number(10))
-                            .foregroundStyle(enabled ? Palette.inkDim : Palette.inkFaint.opacity(0.85))
+                            .foregroundStyle(filled
+                                ? (enabled ? Palette.void.opacity(0.68) : Palette.inkFaint.opacity(0.85))
+                                : (enabled ? Palette.inkDim : Palette.inkFaint.opacity(0.85)))
                     }
                 }
                 Spacer(minLength: 0)

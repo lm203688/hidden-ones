@@ -9,6 +9,9 @@ struct BattleView: View {
     private let accent: Accent = .silent
     private let ticker = Timer.publish(every: 1.0 / 30.0, on: .main, in: .common).autoconnect()
 
+    /// Keeps the route's entry and core inside the frame instead of half off it.
+    private let fieldMargin: CGFloat = 18
+
     @State private var selectedPad: Int?
     @State private var selectedTowerID: Int?
 
@@ -21,8 +24,8 @@ struct BattleView: View {
             bottomPanel
         }
         .padding(.horizontal, 14)
-        .padding(.top, 6)
-        .padding(.bottom, 12)
+        .padding(.top, 4)
+        .padding(.bottom, 18)
         .background(Palette.void.ignoresSafeArea())
         .onReceive(ticker) { _ in
             if let battle, battle.phase != .won, battle.phase != .lost {
@@ -35,55 +38,46 @@ struct BattleView: View {
     // MARK: - Top bar
 
     private var topBar: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .center, spacing: 9) {
             Button {
                 model.leave()
             } label: {
                 Text("EXIT")
                     .font(Typo.label(9, weight: .semibold))
-                    .tracking(1.4)
+                    .tracking(1.2)
                     .foregroundStyle(Palette.inkDim)
                     .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 7)
                     .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
             }
             .buttonStyle(.plain)
 
             if let battle {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(battle.map.name.uppercased())
-                        .font(Typo.label(9, weight: .medium))
-                        .tracking(1.2)
+                        .font(Typo.label(8.5, weight: .medium))
+                        .tracking(1)
                         .foregroundStyle(Palette.inkDim)
-                    HStack(spacing: 3) {
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                    HStack(spacing: 2.5) {
                         ForEach(0..<max(Int(battle.difficulty.integrity), 1), id: \.self) { i in
                             Rectangle()
                                 .fill(Double(i) < battle.integrity ? accent.color(0.9) : Palette.hairline.opacity(0.5))
-                                .frame(width: 5, height: 8)
+                                .frame(width: 4, height: 7)
                         }
                     }
                 }
+                .frame(width: 104, alignment: .leading)
 
-                Spacer(minLength: 0)
+                Spacer(minLength: 2)
 
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text("\(Int(battle.silence))")
-                        .font(Typo.number(17))
-                        .foregroundStyle(accent.color)
-                    Text("SILENCE")
-                        .font(Typo.label(7))
-                        .tracking(1.4)
-                        .foregroundStyle(Palette.inkFaint)
-                }
-
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text("\(min(battle.wavesStarted, battle.totalWaves))/\(battle.totalWaves)")
-                        .font(Typo.number(17))
-                        .foregroundStyle(Palette.ink)
-                    Text("WAVE")
-                        .font(Typo.label(7))
-                        .tracking(1.4)
-                        .foregroundStyle(Palette.inkFaint)
+                HStack(alignment: .center, spacing: 9) {
+                    readout(value: "\(Int(battle.silence))", label: "SILENCE", tint: accent.color)
+                    Rectangle().fill(Palette.hairline).frame(width: 1, height: 24)
+                    readout(value: "\(min(battle.wavesStarted, battle.totalWaves))/\(battle.totalWaves)",
+                            label: "WAVE",
+                            tint: Palette.ink)
                 }
 
                 Button {
@@ -92,14 +86,29 @@ struct BattleView: View {
                     Text(model.speed > 1 ? "2X" : "1X")
                         .font(Typo.label(9, weight: .semibold))
                         .foregroundStyle(model.speed > 1 ? Palette.void : Palette.inkDim)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 7)
+                        .frame(width: 30, height: 30)
                         .background(model.speed > 1 ? accent.color(0.9) : Palette.panel)
                         .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
         }
+        .frame(height: 34)
+    }
+
+    private func readout(value: String, label: String, tint: Color) -> some View {
+        VStack(alignment: .trailing, spacing: 1) {
+            Text(value)
+                .font(Typo.number(16))
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(Typo.label(6.5))
+                .tracking(1.2)
+                .foregroundStyle(Palette.inkFaint)
+        }
+        .fixedSize()
     }
 
     // MARK: - Battlefield
@@ -122,7 +131,7 @@ struct BattleView: View {
                         }
                 )
             }
-            .background(Palette.panel.opacity(0.6))
+            .background(Palette.panel.opacity(0.55))
             .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
         }
     }
@@ -154,19 +163,18 @@ struct BattleView: View {
         for p in points.dropFirst() {
             line.addLine(to: scaled(p, size))
         }
-        ctx.stroke(line, with: .color(Palette.void.opacity(0.9)), style: StrokeStyle(lineWidth: 24, lineCap: .round, lineJoin: .round))
-        ctx.stroke(line, with: .color(accent.color(0.10)), style: StrokeStyle(lineWidth: 22, lineCap: .round, lineJoin: .round))
-        ctx.stroke(line, with: .color(accent.color(0.55)), style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round, dash: [5, 6]))
+        ctx.stroke(line, with: .color(Palette.void.opacity(0.92)), style: StrokeStyle(lineWidth: 24, lineCap: .round, lineJoin: .round))
+        ctx.stroke(line, with: .color(accent.color(0.11)), style: StrokeStyle(lineWidth: 22, lineCap: .round, lineJoin: .round))
+        ctx.stroke(line, with: .color(accent.color(0.5)), style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round, dash: [5, 6]))
 
-        // Entry and core markers.
         let entry = scaled(points[0], size)
         let core = scaled(points[points.count - 1], size)
-        ctx.stroke(Path(ellipseIn: CGRect(x: entry.x - 9, y: entry.y - 9, width: 18, height: 18)),
-                   with: .color(accent.color(0.55)), lineWidth: 1)
-        ctx.stroke(Path(ellipseIn: CGRect(x: core.x - 13, y: core.y - 13, width: 26, height: 26)),
-                   with: .color(Palette.warning.opacity(0.8)), lineWidth: 1.5)
-        ctx.stroke(Path(ellipseIn: CGRect(x: core.x - 6, y: core.y - 6, width: 12, height: 12)),
-                   with: .color(Palette.warning.opacity(0.9)), lineWidth: 1)
+        ctx.stroke(Path(ellipseIn: CGRect(x: entry.x - 8, y: entry.y - 8, width: 16, height: 16)),
+                   with: .color(accent.color(0.5)), lineWidth: 1)
+        ctx.stroke(Path(ellipseIn: CGRect(x: core.x - 12, y: core.y - 12, width: 24, height: 24)),
+                   with: .color(Palette.warning.opacity(0.75)), lineWidth: 1.5)
+        ctx.fill(Path(ellipseIn: CGRect(x: core.x - 3.5, y: core.y - 3.5, width: 7, height: 7)),
+                 with: .color(Palette.warning.opacity(0.9)))
     }
 
     private func drawPads(_ ctx: GraphicsContext, size: CGSize) {
@@ -176,8 +184,8 @@ struct BattleView: View {
             let occupied = battle.tower(atPad: index) != nil
             let selected = selectedPad == index
             let rect = CGRect(x: p.x - 11, y: p.y - 11, width: 22, height: 22)
-            ctx.fill(Path(rect), with: .color(occupied ? Palette.panelRaised : Palette.void.opacity(0.5)))
-            ctx.stroke(Path(rect), with: .color(selected ? accent.color : Palette.hairline.opacity(occupied ? 0.9 : 0.55)),
+            ctx.fill(Path(rect), with: .color(occupied ? Palette.panelRaised : Palette.void.opacity(0.45)))
+            ctx.stroke(Path(rect), with: .color(selected ? accent.color : Palette.hairline.opacity(occupied ? 0.85 : 0.5)),
                        lineWidth: selected ? 1.5 : 1)
         }
     }
@@ -186,21 +194,44 @@ struct BattleView: View {
         guard let battle else { return }
         for tower in battle.towers {
             let p = scaled(battle.position(of: tower), size)
-            let r: CGFloat = tower.kind == .resonator ? 8 : 6
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
-                     with: .color(accent.color(0.85)))
-            ctx.stroke(Path(ellipseIn: CGRect(x: p.x - r - 4, y: p.y - r - 4, width: (r + 4) * 2, height: (r + 4) * 2)),
-                       with: .color(accent.color(0.35)), lineWidth: 0.75)
-            // Level pips.
+
+            switch tower.kind {
+            case .sonar:
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 6.5, y: p.y - 6.5, width: 13, height: 13)),
+                         with: .color(accent.color(0.9)))
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)),
+                         with: .color(Palette.void))
+            case .damper:
+                ctx.fill(Path(CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)),
+                         with: .color(accent.color(0.9)))
+                ctx.fill(Path(CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)),
+                         with: .color(Palette.void))
+            case .resonator:
+                var triangle = Path()
+                triangle.move(to: CGPoint(x: p.x, y: p.y - 8))
+                triangle.addLine(to: CGPoint(x: p.x + 7, y: p.y + 5))
+                triangle.addLine(to: CGPoint(x: p.x - 7, y: p.y + 5))
+                triangle.closeSubpath()
+                ctx.fill(triangle, with: .color(accent.color(0.92)))
+                ctx.fill(Path(CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)),
+                         with: .color(Palette.void))
+            }
+
+            ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 11, y: p.y - 11, width: 22, height: 22)),
+                       with: .color(accent.color(0.28)), lineWidth: 0.75)
+
             for level in 0..<tower.level {
                 let lx = p.x - CGFloat(tower.level - 1) * 2.5 + CGFloat(level) * 5
-                ctx.fill(Path(CGRect(x: lx, y: p.y + r + 5, width: 3, height: 3)),
-                         with: .color(accent.color(0.9)))
+                ctx.fill(Path(CGRect(x: lx, y: p.y + 9, width: 3, height: 3)),
+                         with: .color(accent.color(0.85)))
             }
+
             if tower.id == selectedTowerID {
-                let rangeR = CGFloat(tower.range) * min(size.width, size.height)
+                let rangeR = CGFloat(tower.range) * fieldExtent(size)
                 ctx.stroke(Path(ellipseIn: CGRect(x: p.x - rangeR, y: p.y - rangeR, width: rangeR * 2, height: rangeR * 2)),
-                           with: .color(accent.color(0.35)), lineWidth: 1)
+                           with: .color(accent.color(0.32)), lineWidth: 1)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - rangeR, y: p.y - rangeR, width: rangeR * 2, height: rangeR * 2)),
+                         with: .color(accent.color(0.035)))
             }
         }
     }
@@ -213,10 +244,9 @@ struct BattleView: View {
             let body = enemy.kind == .signal ? Palette.warning : Palette.ink
             ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
                      with: .color(body.opacity(0.92)))
-            // Health bar.
             let ratio = max(0, min(1, enemy.health / max(enemy.maxHealth, 1)))
             ctx.fill(Path(CGRect(x: p.x - 7, y: p.y - r - 6, width: 14, height: 2)),
-                     with: .color(Palette.hairline.opacity(0.6)))
+                     with: .color(Palette.hairline.opacity(0.55)))
             ctx.fill(Path(CGRect(x: p.x - 7, y: p.y - r - 6, width: 14 * ratio, height: 2)),
                      with: .color(accent.color(0.9)))
         }
@@ -225,8 +255,8 @@ struct BattleView: View {
     private func drawShots(_ ctx: GraphicsContext, size: CGSize) {
         guard let battle else { return }
         for shot in battle.shots {
-            let a = CGPoint(x: shot.from.x * Double(size.width), y: shot.from.y * Double(size.height))
-            let b = CGPoint(x: shot.to.x * Double(size.width), y: shot.to.y * Double(size.height))
+            let a = scaled(CGPoint(x: shot.from.x, y: shot.from.y), size)
+            let b = scaled(CGPoint(x: shot.to.x, y: shot.to.y), size)
             var line = Path()
             line.move(to: a)
             line.addLine(to: b)
@@ -238,7 +268,7 @@ struct BattleView: View {
 
     private func handleTap(at location: CGPoint, size: CGSize) {
         guard let battle, size.width > 0, size.height > 0 else { return }
-        let normalized = CGPoint(x: location.x / size.width, y: location.y / size.height)
+        let normalized = normalizedPoint(location, size)
 
         var bestPad: Int?
         var bestDistance: Double = 0.06
@@ -281,8 +311,8 @@ struct BattleView: View {
         VStack(spacing: 6) {
             HStack {
                 Text("BUILD ON PAD \(pad + 1)")
-                    .font(Typo.label(9))
-                    .tracking(1.4)
+                    .font(Typo.label(8.5))
+                    .tracking(1.3)
                     .foregroundStyle(Palette.inkFaint)
                 Spacer()
                 Text("\(Int(battle.silence)) SD")
@@ -293,8 +323,8 @@ struct BattleView: View {
                 ForEach(TowerKind.allCases, id: \.self) { kind in
                     Button {
                         model.place(pad: pad, kind: kind)
-                        if battle.tower(atPad: pad) != nil {
-                            selectedTowerID = battle.tower(atPad: pad)?.id
+                        if let placed = battle.tower(atPad: pad) {
+                            selectedTowerID = placed.id
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
@@ -302,16 +332,17 @@ struct BattleView: View {
                                 .font(Typo.label(9, weight: .semibold))
                                 .tracking(1)
                                 .foregroundStyle(battle.silence >= kind.cost ? accent.color : Palette.inkFaint)
-                            Text("\(Int(kind.cost)) · \(kind.blurb)")
+                            Text("\(Int(kind.cost))  \(kind.blurb)")
                                 .font(Typo.number(7.5))
                                 .foregroundStyle(Palette.inkFaint)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .background(Palette.panelRaised)
-                        .overlay(Rectangle().strokeBorder(battle.silence >= kind.cost ? accent.color(0.5) : Palette.hairline, lineWidth: 1))
+                        .overlay(Rectangle().strokeBorder(battle.silence >= kind.cost ? accent.color(0.45) : Palette.hairline, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .disabled(battle.silence < kind.cost)
@@ -319,16 +350,17 @@ struct BattleView: View {
             }
         }
         .padding(10)
+        .frame(minHeight: 92)
         .background(Palette.panel)
         .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
     }
 
     private func towerPanel(_ tower: Tower, battle: Battle) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 7) {
             HStack {
                 Text("\(tower.kind.title.uppercased())  ·  LV \(tower.level)")
                     .font(Typo.label(10, weight: .semibold))
-                    .tracking(1.2)
+                    .tracking(1.1)
                     .foregroundStyle(accent.color)
                 Spacer()
                 Text(String(format: "%.0f DPS", tower.damage * tower.kind.shotsPerSecond))
@@ -341,6 +373,8 @@ struct BattleView: View {
                         .font(Typo.label(10))
                         .tracking(1.4)
                         .foregroundStyle(Palette.inkFaint)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
                 } else {
                     InstrumentButton(title: "Upgrade",
                                      subtitle: "\(Int(tower.upgradeCost)) SD",
@@ -356,8 +390,7 @@ struct BattleView: View {
                     Text("DONE")
                         .font(Typo.label(10))
                         .foregroundStyle(Palette.inkDim)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 14)
+                        .frame(width: 62, height: 44)
                         .background(Palette.panelRaised)
                         .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
                 }
@@ -365,6 +398,7 @@ struct BattleView: View {
             }
         }
         .padding(10)
+        .frame(minHeight: 92)
         .background(Palette.panel)
         .overlay(Rectangle().strokeBorder(Palette.hairline, lineWidth: 1))
     }
@@ -378,6 +412,7 @@ struct BattleView: View {
                              filled: true) {
                 model.nextWave()
             }
+
             InstrumentButton(title: "Silence",
                              subtitle: battle.abilityCooldown > 0
                                 ? String(format: "%.0fs", battle.abilityCooldown)
@@ -386,9 +421,9 @@ struct BattleView: View {
                              enabled: battle.abilityCooldown <= 0 && battle.phase == .wave) {
                 model.useSilence()
             }
-            .frame(width: 120)
+            .frame(width: 132)
         }
-        .frame(height: 62)
+        .frame(minHeight: 92)
     }
 
     // MARK: - Result
@@ -403,11 +438,12 @@ struct BattleView: View {
                     .tracking(3)
                     .foregroundStyle(won ? accent.color : Palette.warning)
                 Text(won
-                     ? "Every node answered. The map is quiet again."
+                     ? "Every node answered. The route is quiet again."
                      : "The core took more than it could return.")
                     .font(Typo.prose(14))
                     .foregroundStyle(Palette.inkDim)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("WAVES \(min(battle.wavesStarted, battle.totalWaves))/\(battle.totalWaves)   ·   KILLS \(battle.kills)")
                     .font(Typo.number(10))
                     .foregroundStyle(Palette.inkFaint)
@@ -419,17 +455,29 @@ struct BattleView: View {
                     model.leave()
                 }
             }
-            .padding(24)
-            .frame(maxWidth: 330)
+            .padding(20)
+            .frame(maxWidth: 320)
             .background(Palette.panel)
             .overlay(Rectangle().strokeBorder((won ? accent.color : Palette.warning).opacity(0.55), lineWidth: 1))
-            .padding(26)
+            .padding(24)
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Geometry
+
+    private func fieldExtent(_ size: CGSize) -> CGFloat {
+        min(size.width - fieldMargin * 2, size.height - fieldMargin * 2)
+    }
 
     private func scaled(_ p: CGPoint, _ size: CGSize) -> CGPoint {
-        CGPoint(x: p.x * size.width, y: p.y * size.height)
+        let w = max(size.width - fieldMargin * 2, 1)
+        let h = max(size.height - fieldMargin * 2, 1)
+        return CGPoint(x: fieldMargin + p.x * w, y: fieldMargin + p.y * h)
+    }
+
+    private func normalizedPoint(_ point: CGPoint, _ size: CGSize) -> CGPoint {
+        let w = max(size.width - fieldMargin * 2, 1)
+        let h = max(size.height - fieldMargin * 2, 1)
+        return CGPoint(x: (point.x - fieldMargin) / w, y: (point.y - fieldMargin) / h)
     }
 }
