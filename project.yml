@@ -73,16 +73,67 @@ targets:
     dependencies:
       - target: HiddenOnesKit
       - target: CoreEchoCore
+      - target: Silent144Core
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.kit.tests
         GENERATE_INFOPLIST_FILE: YES
+
+  Silent144Core:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Sources/Silent144Core
+    dependencies:
+      - target: HiddenOnesKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.silent144.core
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+
+  Silent144:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/Silent144
+    dependencies:
+      - target: HiddenOnesKit
+      - target: Silent144Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.silent144
+        PRODUCT_NAME: Silent144
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Sources/Silent144/Info.plist
+      properties:
+        CFBundleDisplayName: Silent 144
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
 
 schemes:
   CoreEcho:
     build:
       targets:
         CoreEcho: all
+        HiddenOnesKitTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - HiddenOnesKitTests
+  Silent144:
+    build:
+      targets:
+        Silent144: all
         HiddenOnesKitTests: [test]
     run:
       config: Debug

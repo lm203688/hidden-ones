@@ -58,6 +58,17 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Build Silent 144
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme Silent144 \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Capture a screenshot
         run: |
           set -euo pipefail
@@ -68,6 +79,17 @@ jobs:
           xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.coreecho
           sleep 8
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/core-echo.png
+          xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.coreecho || true
+
+      - name: Capture Silent 144 screenshot
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+          xcrun simctl install "${{ steps.sim.outputs.udid }}" build/Build/Products/Debug-iphonesimulator/Silent144.app
+          xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144
+          sleep 8
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/silent-144.png
+          xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 || true
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
