@@ -1,4 +1,4 @@
-# Hidden Ones — shared engine and Core Echo
+# Hidden Ones — shared engine, Core Echo and Silent 144
 
 The engineering half of the ten-game line built on the *Hidden Ones* novels.
 Everything here is generated, signed and shipped from CI; no Xcode on the
@@ -7,12 +7,14 @@ authoring machine.
 ## Layout
 
 ```
-project.yml                 XcodeGen definition (three modules + tests)
+project.yml                 XcodeGen definition (five modules + tests)
 Sources/Shared              HiddenOnesKit — palette, motion, haptics, synth, panels
 Sources/CoreEchoCore        G05 game rules, no SwiftUI, fully unit-tested
 Sources/CoreEcho            G05 app shell, Metal shaders, grain pass
+Sources/Silent144Core       G07 tower defence: maps, rules, battle sim, progress
+Sources/Silent144           G07 app shell — Canvas battlefield, HUD, campaign chart
 Tests                       XCTest target against the game rules
-.github/workflows/build.yml test + simulator build + screenshot on every push
+.github/workflows/build.yml test + simulator builds + screenshots on every push
 ```
 
 `HiddenOnesKit` is the only thing shared across the ten titles. A game may add
@@ -38,6 +40,19 @@ Descent from the surface to 6 800 m: twelve bands, sixty strata nodes, three
 upgrade tracks, a heat lockout that forces you to vent, offline rig earnings
 capped at eight hours, and a recalibration loop that trades a completed run for
 permanent output. Price tier $1.99.
+
+## G07 Silent 144
+
+Tower defence on a route map: twelve maps (four base routes mirrored into
+twelve), nine pads each, twenty waves each, three difficulties that trade enemy
+health for how much core integrity you get. Three towers — fast sonar, splash
+damper, long-range resonator — with a three-step upgrade ladder, plus one
+ability: freeze the field for three seconds on a forty-second cooldown.
+
+Data, not authorship: waves come from a closed-form curve (count, health,
+spawn interval as functions of wave index and map index) and pads are sampled
+perpendicular to the route, so 720 waves cost one function instead of 720
+hand-written tables. Price tier $2.99.
 
 ## Build locally (if you ever have a Mac)
 

@@ -37,7 +37,10 @@ final class Silent144Tests: XCTestCase {
             }
         }
         XCTAssertNotEqual(maps[0].path.points.first, maps[4].path.points.first)
-        XCTAssertNotEqual(maps[0].path.points.first, maps[8].path.points.first)
+        // Mirroring a route whose ends sit on y = 0.5 keeps both ends, so the
+        // route body is what must differ.
+        XCTAssertNotEqual(maps[0].path.points[3], maps[8].path.points[3])
+        XCTAssertNotEqual(maps[0].pads, maps[8].pads)
     }
 
     func testPathLookupWalksTheWholeRoute() {
