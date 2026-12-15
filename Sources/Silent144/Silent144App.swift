@@ -45,15 +45,18 @@ struct RootView: View {
             seedCampaign()
         case "battle":
             openField(mapIndex: 0,
-                      towers: [(2, .sonar), (4, .damper), (6, .resonator)],
-                      waves: 3,
-                      upgradeRounds: 0)
+                      towers: [(2, .sonar), (4, .damper), (6, .resonator), (7, .sonar)],
+                      waves: 2,
+                      upgradeRounds: 1,
+                      holdTicks: 90)
         case "late":
             seedCampaign()
-            openField(mapIndex: 4,
-                      towers: [(1, .sonar), (2, .resonator), (3, .damper), (4, .sonar), (5, .sonar)],
-                      waves: 10,
-                      upgradeRounds: 1)
+            openField(mapIndex: 6,
+                      towers: [(0, .sonar), (1, .resonator), (2, .damper), (3, .sonar),
+                               (4, .sonar), (5, .resonator), (6, .damper), (7, .sonar)],
+                      waves: 9,
+                      upgradeRounds: 2,
+                      holdTicks: 95)
         default:
             guard args.contains("-previewBattle"), model.battle == nil else { return }
             model.start()
@@ -84,7 +87,8 @@ struct RootView: View {
     private func openField(mapIndex: Int,
                            towers: [(Int, TowerKind)],
                            waves: Int,
-                           upgradeRounds: Int) {
+                           upgradeRounds: Int,
+                           holdTicks: Int) {
         guard model.battle == nil else { return }
         if mapIndex < model.maps.count { model.select(model.maps[mapIndex]) }
         model.start()
@@ -101,16 +105,28 @@ struct RootView: View {
             model.nextWave()
             for _ in 0..<260 {
                 model.tick(0.1)
+                holdFieldUp()
                 if model.battle?.phase != .wave { break }
             }
-            #if DEBUG
-            if let battle = model.battle, battle.integrity <= 2 {
-                battle.grantIntegrityForPreview(6)
-            }
-            #endif
         }
+        // Leave the last wave running with a few contacts still on the road, so the
+        // shot reads as a live field rather than an empty one.
         model.nextWave()
-        for _ in 0..<30 { model.tick(0.1) }
+        for _ in 0..<holdTicks {
+            model.tick(0.1)
+            holdFieldUp()
+        }
+    }
+
+    /// QA hook: a thin tower line would otherwise lose the field mid-capture and
+    /// hand back a "signal lost" card instead of a battle. This tops the core up
+    /// every frame so the shot stays inside a running wave.
+    private func holdFieldUp() {
+        #if DEBUG
+        if let battle = model.battle, battle.integrity < 60, battle.phase == .wave {
+            battle.grantIntegrityForPreview(90)
+        }
+        #endif
     }
 }
 
