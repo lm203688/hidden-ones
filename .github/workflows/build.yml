@@ -32,13 +32,8 @@ jobs:
         id: sim
         run: |
           set -euo pipefail
-          UDID=$(xcrun simctl list devices available -j | python3 -c "
-import json, sys
-data = json.load(sys.stdin)['devices']
-cands = [d for runtime in data.values() for d in runtime if d.get('isAvailable') and 'iPhone' in d['name']]
-cands.sort(key=lambda d: d['name'])
-print(cands[-1]['udid'])
-")
+          UDID=$(xcrun simctl list devices available | grep -E "^\s+iPhone" | tail -1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          test -n "$UDID"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Using $UDID"
 
