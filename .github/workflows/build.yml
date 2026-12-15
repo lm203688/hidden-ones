@@ -69,6 +69,28 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Build Dead Mound
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme DeadMound \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Tinnitus
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme Tinnitus \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Capture a screenshot
         run: |
           set -euo pipefail
@@ -104,10 +126,25 @@ jobs:
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/silent-144-battle.png
           xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 || true
 
+      - name: Capture Dead Mound and Tinnitus screenshots
+        run: |
+          set -euo pipefail
+          for SPEC in "DeadMound:com.lixing.hiddenones.deadmound:dead-mound:field" "Tinnitus:com.lixing.hiddenones.tinnitus:tinnitus:play"; do
+            APPNAME=$(echo "$SPEC" | cut -d: -f1)
+            BUNDLE=$(echo "$SPEC" | cut -d: -f2)
+            SLUG=$(echo "$SPEC" | cut -d: -f3)
+            SCREEN=$(echo "$SPEC" | cut -d: -f4)
+            xcrun simctl install "${{ steps.sim.outputs.udid }}" "build/Build/Products/Debug-iphonesimulator/$APPNAME.app"
+            xcrun simctl launch "${{ steps.sim.outputs.udid }}" "$BUNDLE" "--screen=$SCREEN" || true
+            sleep 10
+            xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot "shots/$SLUG-$SCREEN.png"
+            xcrun simctl terminate "${{ steps.sim.outputs.udid }}" "$BUNDLE" || true
+          done
+
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: core-echo-screenshots
+          name: hidden-ones-screenshots
           path: shots
           if-no-files-found: warn
 

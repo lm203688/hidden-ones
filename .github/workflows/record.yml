@@ -11,6 +11,8 @@ on:
         options:
           - CoreEcho
           - Silent144
+          - DeadMound
+          - Tinnitus
 
 jobs:
   record:
@@ -45,6 +47,8 @@ jobs:
           case "$SCHEME" in
             CoreEcho)  BUNDLE=com.lixing.hiddenones.coreecho;  SEGMENTS="live deep core" ;;
             Silent144) BUNDLE=com.lixing.hiddenones.silent144; SEGMENTS="campaign battle late" ;;
+            DeadMound) BUNDLE=com.lixing.hiddenones.deadmound; SEGMENTS="field surge levelup talents" ;;
+            Tinnitus)  BUNDLE=com.lixing.hiddenones.tinnitus;  SEGMENTS="play result free title" ;;
           esac
           APP="build/Build/Products/Debug-iphonesimulator/$SCHEME.app"
           UDID=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro Max" | head -1 \

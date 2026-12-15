@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   shots:
-    name: Twin store screenshot sets
+    name: Store screenshot sets
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -23,7 +23,7 @@ jobs:
       - name: Build both apps for simulator
         run: |
           set -o pipefail
-          for SCHEME in CoreEcho Silent144; do
+          for SCHEME in CoreEcho Silent144 DeadMound Tinnitus; do
             echo "::group::build $SCHEME"
             xcodebuild -project HiddenOnes.xcodeproj -scheme "$SCHEME" -configuration Debug \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
@@ -38,8 +38,12 @@ jobs:
           set -euo pipefail
           CORE=build/Build/Products/Debug-iphonesimulator/CoreEcho.app
           SILENT=build/Build/Products/Debug-iphonesimulator/Silent144.app
+          MOUND=build/Build/Products/Debug-iphonesimulator/DeadMound.app
+          RING=build/Build/Products/Debug-iphonesimulator/Tinnitus.app
           CORE_ID=com.lixing.hiddenones.coreecho
           SILENT_ID=com.lixing.hiddenones.silent144
+          MOUND_ID=com.lixing.hiddenones.deadmound
+          RING_ID=com.lixing.hiddenones.tinnitus
           mkdir -p shots
 
           guarded () { perl -e 'alarm shift; exec @ARGV' "$@"; }
@@ -59,6 +63,8 @@ jobs:
             sleep 15
             guarded 180 xcrun simctl install "$UDID" "$CORE"
             guarded 180 xcrun simctl install "$UDID" "$SILENT"
+            guarded 180 xcrun simctl install "$UDID" "$MOUND"
+            guarded 180 xcrun simctl install "$UDID" "$RING"
             echo "::endgroup::"
           }
 
@@ -80,6 +86,12 @@ jobs:
             shoot "$SILENT_ID" campaign "${PREFIX}-silent-campaign.png"
             shoot "$SILENT_ID" battle   "${PREFIX}-silent-battle.png" 7
             shoot "$SILENT_ID" late     "${PREFIX}-silent-late.png" 7
+            shoot "$MOUND_ID" field    "${PREFIX}-mound-field.png" 7
+            shoot "$MOUND_ID" surge    "${PREFIX}-mound-surge.png" 7
+            shoot "$MOUND_ID" levelup  "${PREFIX}-mound-levelup.png" 7
+            shoot "$RING_ID" play      "${PREFIX}-tinnitus-play.png" 6
+            shoot "$RING_ID" result    "${PREFIX}-tinnitus-result.png" 6
+            shoot "$RING_ID" free      "${PREFIX}-tinnitus-free.png" 6
           }
 
           boot "iPhone 16 Pro Max"

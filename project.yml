@@ -70,6 +70,84 @@ targets:
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
 
+  DeadMoundCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/DeadMoundCore
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+
+  DeadMound:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DeadMound
+      - path: Resources/DeadMound
+    dependencies:
+      - target: HiddenOnesKit
+      - target: DeadMoundCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.deadmound
+        PRODUCT_NAME: DeadMound
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Sources/DeadMound/Info.plist
+      properties:
+        CFBundleDisplayName: Dead Mound
+        CFBundleIconName: AppIcon
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Dark
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+
+  TinnitusCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/TinnitusCore
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+
+  Tinnitus:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/Tinnitus
+      - path: Resources/Tinnitus
+    dependencies:
+      - target: HiddenOnesKit
+      - target: TinnitusCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.tinnitus
+        PRODUCT_NAME: Tinnitus
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Sources/Tinnitus/Info.plist
+      properties:
+        CFBundleDisplayName: Tinnitus
+        CFBundleIconName: AppIcon
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Dark
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+
   HiddenOnesKitTests:
     type: bundle.unit-test
     platform: iOS
@@ -79,6 +157,8 @@ targets:
       - target: HiddenOnesKit
       - target: CoreEchoCore
       - target: Silent144Core
+      - target: DeadMoundCore
+      - target: TinnitusCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lixing.hiddenones.kit.tests
@@ -142,6 +222,30 @@ schemes:
     build:
       targets:
         Silent144: all
+        HiddenOnesKitTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - HiddenOnesKitTests
+  DeadMound:
+    build:
+      targets:
+        DeadMound: all
+        HiddenOnesKitTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - HiddenOnesKitTests
+  Tinnitus:
+    build:
+      targets:
+        Tinnitus: all
         HiddenOnesKitTests: [test]
     run:
       config: Debug

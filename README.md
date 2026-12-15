@@ -1,4 +1,4 @@
-# Hidden Ones — shared engine, Core Echo and Silent 144
+# Hidden Ones — shared engine and the first four titles
 
 The engineering half of the ten-game line built on the *Hidden Ones* novels.
 Everything here is generated, signed and shipped from CI; no Xcode on the
@@ -7,14 +7,20 @@ authoring machine.
 ## Layout
 
 ```
-project.yml                 XcodeGen definition (five modules + tests)
+project.yml                 XcodeGen definition (kit + four games + tests)
 Sources/Shared              HiddenOnesKit — palette, motion, haptics, synth, panels
 Sources/CoreEchoCore        G05 game rules, no SwiftUI, fully unit-tested
 Sources/CoreEcho            G05 app shell, Metal shaders, grain pass
 Sources/Silent144Core       G07 tower defence: maps, rules, battle sim, progress
 Sources/Silent144           G07 app shell — Canvas battlefield, HUD, campaign chart
+Sources/DeadMoundCore       G01 survivor rules: RNG, heroes, 28 weapons, talents, meta
+Sources/DeadMound           G01 app shell — Canvas arena, HUD, level-up picker, stick
+Sources/TinnitusCore        G02 waveform model, scoring, 4-act catalogue, WAV export
+Sources/Tinnitus            G02 app shell — oscilloscope Canvas, knobs, AVAudioEngine voice
 Tests                       XCTest target against the game rules
 .github/workflows/build.yml test + simulator builds + screenshots on every push
+.github/workflows/shots.yml two-device store screenshots via `--screen=` fixtures
+.github/workflows/record.yml simulator walkthrough recording per app
 ```
 
 `HiddenOnesKit` is the only thing shared across the ten titles. A game may add
@@ -53,6 +59,26 @@ Data, not authorship: waves come from a closed-form curve (count, health,
 spawn interval as functions of wave index and map index) and pads are sampled
 perpendicular to the route, so 720 waves cost one function instead of 720
 hand-written tables. Price tier $2.99.
+
+## G01 Dead Mound
+
+Survivor on a buried city: eight-minute runs, movement-only steering and
+auto-fire, echo surges at 2:00 / 4:00 / 6:00 that bring a boss, and a kill-fed
+ECHO gauge that pays out a full-board pulse every thirty charges. Six walkers,
+four maps (each locked behind the previous), fourteen base weapons with a
+catalyst-driven evolution each, five passive slots, sixty talents in four
+fifths and a meta that banks ash between descents. Rules are pure Foundation
+(no SwiftUI, no Combine) and were balance-run headless on Linux. Price $2.99.
+
+## G02 Tinnitus
+
+Shape the ringing. Each of forty segments shows a target trace on one
+oscilloscope; five knobs (pitch step on a pentatonic ladder, phase, envelope,
+noise, decay) move your own trace until the two overlap. The score is
+normalised waveform overlap, not a beat clock; three difficulties trade coarse
+knobs and a 0.86 threshold for fine knobs and 0.96. Clearing all forty on
+Murmur opens Free Shaping, where ten captured steps become a thirty-second
+mono 16-bit WAV export and share sheet. Price $2.99.
 
 ## Build locally (if you ever have a Mac)
 
