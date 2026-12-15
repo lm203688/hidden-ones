@@ -29,10 +29,28 @@ struct RootView: View {
             }
         }
         .animation(Motion.settle, value: model.battle == nil)
+        .onAppear(perform: handlePreviewArguments)
+    }
+
+    /// QA hook: CI launches the app with `-previewBattle` so the screenshot
+    /// shows a live field rather than an empty chart.
+    private func handlePreviewArguments() {
+        let args = CommandLine.arguments
+        guard args.contains("-previewBattle"), model.battle == nil else { return }
+        model.start()
+        if args.contains("-withTowers") {
+            #if DEBUG
+            model.battle?.grantSilenceForPreview(300)
+            #endif
+            for (pad, kind) in [(2, TowerKind.sonar), (4, TowerKind.damper), (6, TowerKind.resonator)] {
+                model.place(pad: pad, kind: kind)
+            }
+        }
+        if args.contains("-withWave") { model.nextWave() }
     }
 }
 
-// MARK: - Campaign
+// MARK: - Campaign chart
 
 struct MapListView: View {
     @ObservedObject var model: Silent144Model
@@ -40,43 +58,48 @@ struct MapListView: View {
     private let accent: Accent = .silent
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 14) {
-                header
+        VStack(spacing: 10) {
+            header
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
 
-                ForEach(model.maps) { map in
-                    row(for: map)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 6) {
+                    ForEach(model.maps) { map in
+                        row(for: map)
+                    }
                 }
-
-                difficultyPicker
-                    .padding(.top, 6)
-
-                InstrumentButton(title: "Begin descent", subtitle: "\(model.selectedMap.name)  ·  \(model.difficulty.title)", accent: accent, enabled: true, filled: true) {
-                    model.start()
-                }
-                .padding(.top, 4)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 6)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 24)
+
+            controls
+                .padding(.horizontal, 18)
+                .padding(.bottom, 6)
         }
         .background(alignment: .top) {
-            LinearGradient(colors: [accent.color(0.12), .clear], startPoint: .top, endPoint: .center)
+            LinearGradient(colors: [accent.color(0.10), .clear], startPoint: .top, endPoint: .center)
                 .ignoresSafeArea()
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("SILENT 144")
-                .font(Typo.label(11, weight: .semibold))
-                .tracking(3.4)
-                .foregroundStyle(accent.color)
-            Text("One hundred and forty-four places go quiet at once.")
-                .font(Typo.prose(13))
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("SILENT 144")
+                    .font(Typo.label(11, weight: .semibold))
+                    .tracking(3.4)
+                    .foregroundStyle(accent.color)
+                Spacer(minLength: 0)
+                Text("12 MAPS · 20 WAVES")
+                    .font(Typo.number(8))
+                    .foregroundStyle(Palette.inkFaint)
+            }
+            Text("One hundred and forty-four places go quiet at once. Hold the route.")
+                .font(Typo.prose(12.5))
                 .foregroundStyle(Palette.inkDim)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.bottom, 4)
     }
 
     private func row(for map: SilenceMap) -> some View {
@@ -87,59 +110,102 @@ struct MapListView: View {
 
         return Button {
             model.select(map)
+            Haptics.shared.tick()
         } label: {
-            HStack(spacing: 12) {
-                Text(String(format: "%02d", map.id + 1))
-                    .font(Typo.number(13))
-                    .foregroundStyle(unlocked ? accent.color : Palette.inkFaint)
-                    .frame(width: 26, alignment: .leading)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 10) {
+                RouteGlyph(path: map.path, accent: accent, dimmed: !unlocked)
+                    .frame(width: 42, height: 34)
+
+                VStack(alignment: .leading, spacing: 1) {
                     Text(map.name.uppercased())
-                        .font(Typo.label(11, weight: .medium))
-                        .tracking(1.4)
+                        .font(Typo.label(10.5, weight: .medium))
+                        .tracking(1.3)
                         .foregroundStyle(unlocked ? Palette.ink : Palette.inkFaint)
-                    Text(unlocked ? (cleared ? "cleared · best 20/20" : (best > 0 ? "best \(best)/20" : "untouched")) : "locked")
-                        .font(Typo.number(9))
+                    Text(unlocked ? (cleared ? "cleared  ·  20/20" : (best > 0 ? "best  \(best)/20" : "untouched")) : "locked")
+                        .font(Typo.number(8.5))
                         .foregroundStyle(Palette.inkFaint)
                 }
+
                 Spacer(minLength: 0)
-                if selected && unlocked {
-                    Rectangle().fill(accent.color).frame(width: 6, height: 6)
-                }
+
+                Text(String(format: "%02d", map.id + 1))
+                    .font(Typo.number(11))
+                    .foregroundStyle(unlocked ? (selected ? accent.color : Palette.inkDim) : Palette.inkFaint)
+
+                Rectangle()
+                    .fill(selected && unlocked ? accent.color : .clear)
+                    .frame(width: 5, height: 5)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
             .background(selected && unlocked ? Palette.panelRaised : Palette.panel)
-            .overlay(Rectangle().strokeBorder(selected && unlocked ? accent.color(0.6) : Palette.hairline, lineWidth: 1))
+            .overlay(Rectangle().strokeBorder(selected && unlocked ? accent.color(0.55) : Palette.hairline, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .disabled(!unlocked)
     }
 
-    private var difficultyPicker: some View {
-        HStack(spacing: 6) {
-            ForEach(Difficulty.allCases, id: \.self) { level in
-                let active = model.difficulty == level
-                Button {
-                    model.setDifficulty(level)
-                    Haptics.shared.tick()
-                } label: {
-                    VStack(spacing: 2) {
-                        Text(level.title.uppercased())
-                            .font(Typo.label(10, weight: .semibold))
-                            .tracking(1.2)
-                            .foregroundStyle(active ? Palette.void : Palette.inkDim)
-                        Text(String(format: "%.2fx", level.multiplier))
-                            .font(Typo.number(8))
-                            .foregroundStyle(active ? Palette.void.opacity(0.7) : Palette.inkFaint)
+    private var controls: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(Difficulty.allCases, id: \.self) { level in
+                    let active = model.difficulty == level
+                    Button {
+                        model.setDifficulty(level)
+                        Haptics.shared.tick()
+                    } label: {
+                        VStack(spacing: 1) {
+                            Text(level.title.uppercased())
+                                .font(Typo.label(9, weight: .semibold))
+                                .tracking(1.1)
+                                .foregroundStyle(active ? Palette.void : Palette.inkDim)
+                            Text(String(format: "%.2fx · %d core", level.multiplier, Int(level.integrity)))
+                                .font(Typo.number(7))
+                                .foregroundStyle(active ? Palette.void.opacity(0.72) : Palette.inkFaint)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(active ? accent.color(0.9) : Palette.panel)
+                        .overlay(Rectangle().strokeBorder(active ? accent.color : Palette.hairline, lineWidth: 1))
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(active ? accent.color(0.9) : Palette.panel)
-                    .overlay(Rectangle().strokeBorder(active ? accent.color : Palette.hairline, lineWidth: 1))
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+            }
+
+            InstrumentButton(title: "Begin descent",
+                             subtitle: "\(model.selectedMap.name)  ·  \(model.difficulty.title)",
+                             accent: accent,
+                             enabled: true,
+                             filled: true) {
+                model.start()
             }
         }
+    }
+}
+
+/// Miniature of the route: twelve maps need to look twelve different ways.
+struct RouteGlyph: View {
+    let path: PathGeometry
+    let accent: Accent
+    var dimmed: Bool = false
+
+    var body: some View {
+        Canvas { ctx, size in
+            var line = Path()
+            for (index, p) in path.points.enumerated() {
+                let point = CGPoint(x: p.x * size.width, y: p.y * size.height)
+                if index == 0 { line.move(to: point) } else { line.addLine(to: point) }
+            }
+            let tone = dimmed ? Palette.hairline : accent.color(0.75)
+            ctx.stroke(line, with: .color(tone), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+            let ends = [path.points.first, path.points.last].compactMap { $0 }
+            for end in ends {
+                let p = CGPoint(x: end.x * size.width, y: end.y * size.height)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.8, y: p.y - 1.8, width: 3.6, height: 3.6)),
+                         with: .color(dimmed ? Palette.hairline : accent.color))
+            }
+        }
+        .padding(3)
+        .overlay(Rectangle().strokeBorder(Palette.hairline.opacity(0.6), lineWidth: 0.75))
     }
 }

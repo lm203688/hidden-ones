@@ -90,6 +90,10 @@ jobs:
           sleep 8
           xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/silent-144.png
           xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 || true
+          xcrun simctl launch "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 -previewBattle -withTowers -withWave
+          sleep 10
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot shots/silent-144-battle.png
+          xcrun simctl terminate "${{ steps.sim.outputs.udid }}" com.lixing.hiddenones.silent144 || true
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4

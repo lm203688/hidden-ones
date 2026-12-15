@@ -267,3 +267,12 @@ public final class Battle {
         }
     }
 }
+
+#if DEBUG
+extension Battle {
+    /// CI screenshot hook: fill the field without playing twenty waves first.
+    public func grantSilenceForPreview(_ amount: Double) {
+        silence += amount
+    }
+}
+#endif
