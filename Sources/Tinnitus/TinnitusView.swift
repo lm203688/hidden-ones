@@ -205,22 +205,24 @@ struct TinnitusPlayView: View {
                 .ignoresSafeArea()
                 .opacity(0.45)
 
-            VStack(alignment: .leading, spacing: 10) {
-                topBar
-                TinnitusScopeView(target: model.target, attempt: model.attempt, grid: model.grid, accent: accent)
-                    .frame(height: 210)
-                meterBlock
-                VStack(spacing: 5) {
-                    ForEach(TinnitusKnob.allCases) { knob in
-                        knobRow(knob)
+            GeometryReader { geo in
+                VStack(alignment: .leading, spacing: 10) {
+                    topBar
+                    TinnitusScopeView(target: model.target, attempt: model.attempt, grid: model.grid, accent: accent)
+                        .frame(height: min(210, max(110, geo.size.height * 0.22)))
+                    meterBlock
+                    VStack(spacing: 5) {
+                        ForEach(TinnitusKnob.allCases) { knob in
+                            knobRow(knob)
+                        }
                     }
+                    Spacer(minLength: 0)
+                    actions
                 }
-                Spacer(minLength: 0)
-                actions
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 14)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 8)
-            .padding(.bottom, 14)
 
             if model.showingResult, let score = model.lastScore {
                 resultOverlay(score)
@@ -428,22 +430,24 @@ struct TinnitusFreeView: View {
             GridBackground(accent: accent)
                 .ignoresSafeArea()
                 .opacity(0.45)
-            VStack(alignment: .leading, spacing: 10) {
-                topBar
-                TinnitusScopeView(target: nil, attempt: model.attempt, grid: TinnitusGrid.precise, accent: accent)
-                    .frame(height: 190)
-                VStack(spacing: 5) {
-                    ForEach(TinnitusKnob.allCases) { knob in
-                        knobRow(knob)
+            GeometryReader { geo in
+                VStack(alignment: .leading, spacing: 10) {
+                    topBar
+                    TinnitusScopeView(target: nil, attempt: model.attempt, grid: TinnitusGrid.precise, accent: accent)
+                        .frame(height: min(190, max(100, geo.size.height * 0.20)))
+                    VStack(spacing: 5) {
+                        ForEach(TinnitusKnob.allCases) { knob in
+                            knobRow(knob)
+                        }
                     }
+                    stepsStrip
+                    Spacer(minLength: 0)
+                    actions
                 }
-                stepsStrip
-                Spacer(minLength: 0)
-                actions
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 14)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 8)
-            .padding(.bottom, 14)
         }
         .filmGrain(0.045)
         .onAppear {

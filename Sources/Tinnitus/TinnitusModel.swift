@@ -24,10 +24,10 @@ public enum TinnitusKnob: String, CaseIterable, Identifiable {
 
     public var blurb: String {
         switch self {
-        case .pitch: return "Which step of the pentatonic ladder"
-        case .phase: return "Where in the cycle the tone starts"
+        case .pitch: return "Step on the pentatonic ladder"
+        case .phase: return "Where the cycle starts"
         case .envelope: return "How slowly the swell opens"
-        case .noise: return "How much breath sits inside the tone"
+        case .noise: return "Breath inside the tone"
         case .decay: return "How long the tail runs"
         }
     }

@@ -202,6 +202,9 @@ extension DeadMoundModel {
             }
             ticks += 1
         }
+        if !holdLevelUp && r.phase == .levelUp {
+            autoPick(r)
+        }
         r.setMove(0, 0)
     }
 
