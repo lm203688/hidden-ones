@@ -26,11 +26,10 @@ struct CoreEchoView: View {
                 .ignoresSafeArea()
                 .opacity(0.9)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 header
                 depthBlock
                 shaft
-                Spacer(minLength: 2)
                 upgrades
                 controls
             }
@@ -92,7 +91,7 @@ struct CoreEchoView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(Int(model.state.depth))")
-                    .font(Typo.readout(52, weight: .light))
+                    .font(Typo.readout(44, weight: .light))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink)
                     .contentTransition(.numericText())
@@ -110,6 +109,7 @@ struct CoreEchoView: View {
                         .tracking(1.6)
                         .foregroundStyle(Palette.inkFaint)
                 }
+                .frame(width: 96, alignment: .trailing)
             }
 
             HStack(spacing: 8) {
@@ -137,17 +137,18 @@ struct CoreEchoView: View {
     }
 
     private var shaft: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 8) {
             StrataCrossSection(
                 layers: strataLayers,
                 accent: accent,
                 progress: model.depth01,
                 nodesClaimed: model.state.claimedNodes,
                 nodeCount: CoreEchoConfig.nodeCount,
-                heat: model.state.heat
+                heat: model.state.heat,
+                activeIndex: model.bandIndex,
+                majorGridlines: 6
             )
-            .frame(maxWidth: .infinity)
-            .frame(height: 236)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 4)
 
             HStack {
@@ -163,6 +164,7 @@ struct CoreEchoView: View {
 
             heatRow
         }
+        .layoutPriority(1)
     }
 
     private var heatRow: some View {
@@ -216,7 +218,7 @@ struct CoreEchoView: View {
             }
             .frame(width: 118)
         }
-        .frame(height: 118)
+        .frame(height: 104)
     }
 
     private var drillPad: some View {
