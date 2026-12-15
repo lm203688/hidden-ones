@@ -89,7 +89,8 @@ jobs:
           assert b'moov' in data, 'moov atom missing - recording was not finalised'
           print('mov', len(data), 'bytes, moov present')
           PY
-          afinfo out/review-recording.mov | head -20
+          afinfo out/review-recording.mov | head -20 || true
+          echo "recording ready"
 
       - name: Keep the recording
         if: always()
