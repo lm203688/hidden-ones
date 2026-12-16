@@ -176,9 +176,9 @@ extension DeadMoundModel {
             case "field":
                 simulate(r) { $0.time >= 104 }
             case "surge":
-                simulate(r) { $0.time >= 252 }
+                simulate(r, keepAlive: true) { $0.time >= 132 }
             case "late":
-                simulate(r) { $0.time >= 372 }
+                simulate(r, keepAlive: true) { $0.time >= 372 }
             default:
                 simulate(r, holdLevelUp: true) { $0.time >= 60 && $0.phase == .levelUp }
             }
@@ -193,10 +193,11 @@ extension DeadMoundModel {
         objectWillChange.send()
     }
 
-    private func simulate(_ r: MoundRun, holdLevelUp: Bool = false, until: (MoundRun) -> Bool) {
+    private func simulate(_ r: MoundRun, holdLevelUp: Bool = false, keepAlive: Bool = false, until: (MoundRun) -> Bool) {
         var ticks = 0
         while !until(r) && r.result == nil && ticks < 24_000 {
             let p = Double(ticks)
+            if keepAlive { r.refillForPreview() }
             r.setMove(cos(p * 0.03) * 1.4, sin(p * 0.041) * 1.4)
             r.tick(0.05)
             if r.phase == .levelUp {

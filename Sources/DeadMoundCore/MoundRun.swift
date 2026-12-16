@@ -376,6 +376,11 @@ public final class MoundRun {
         }
     }
 
+    #if DEBUG
+    /// Screenshot fixtures hold the player at full life so a late screen stays in play.
+    public func refillForPreview() { hp = maxHp }
+    #endif
+
     private func hurt(_ amount: Double) {
         guard phase == .running || phase == .levelUp else { return }
         // A short shared grace window after any hit: ten contacts at once must
