@@ -390,51 +390,49 @@ private struct DyatlovFileView: View {
         let spec = model.spec
         let progress = model.progress
 
-        GeometryReader { geo in
-            VStack(spacing: 8) {
-                fileTopBar(spec: spec, progress: progress)
+        VStack(spacing: 8) {
+            fileTopBar(spec: spec, progress: progress)
 
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 9) {
-                        caseHeader(spec: spec, progress: progress)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 9) {
+                    caseHeader(spec: spec, progress: progress)
 
-                        if spec.isSynthesis {
-                            synthesisCard(spec: spec)
-                        }
-
-                        sectionHeader(title: "SCENE EVIDENCE",
-                                      detail: "\(spec.evidenceClues.count) items · read the ruled-out cells")
-
-                        ForEach(spec.evidenceClues, id: \.id) { clue in
-                            ClueCard(clue: clue,
-                                     index: (spec.evidenceClues.firstIndex(of: clue) ?? 0) + 1)
-                        }
-
-                        sectionHeader(title: "WITNESS STATEMENTS",
-                                      detail: "\(spec.testimonyClues.count) of nine expedition members")
-
-                        ForEach(spec.testimonyClues, id: \.id) { clue in
-                            ClueCard(clue: clue,
-                                     index: (spec.testimonyClues.firstIndex(of: clue) ?? 0) + 1)
-                        }
-
-                        Text("Fictional reconstruction · inspired by the 1959 Dyatlov Pass incident.")
-                            .font(Typo.label(8))
-                            .foregroundColor(Palette.inkFaint)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, 3)
+                    if spec.isSynthesis {
+                        synthesisCard(spec: spec)
                     }
-                    .padding(.bottom, 10)
-                }
 
-                fileBottomBar(spec: spec, progress: progress)
+                    sectionHeader(title: "SCENE EVIDENCE",
+                                  detail: "\(spec.evidenceClues.count) items · read the ruled-out cells")
+
+                    ForEach(spec.evidenceClues, id: \.id) { clue in
+                        ClueCard(clue: clue,
+                                 index: (spec.evidenceClues.firstIndex(of: clue) ?? 0) + 1)
+                    }
+
+                    sectionHeader(title: "WITNESS STATEMENTS",
+                                  detail: "\(spec.testimonyClues.count) of nine expedition members")
+
+                    ForEach(spec.testimonyClues, id: \.id) { clue in
+                        ClueCard(clue: clue,
+                                 index: (spec.testimonyClues.firstIndex(of: clue) ?? 0) + 1)
+                    }
+
+                    Text("Fictional reconstruction · inspired by the 1959 Dyatlov Pass incident.")
+                        .font(Typo.label(8))
+                        .foregroundColor(Palette.inkFaint)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 3)
+                }
+                .padding(.bottom, 10)
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 2)
-            .padding(.bottom, 6)
-            .frame(width: min(geo.size.width - 28, 700))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            fileBottomBar(spec: spec, progress: progress)
         }
+        .padding(.horizontal, 14)
+        .padding(.top, 2)
+        .padding(.bottom, 6)
+        .frame(maxWidth: 700)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func fileTopBar(spec: DyatlovCaseSpec, progress: CaseProgress) -> some View {
@@ -674,76 +672,77 @@ private struct DyatlovDeduceView: View {
         let spec = model.spec
         let progress = model.progress
 
-        GeometryReader { geo in
-            VStack(spacing: 8) {
-                HStack(alignment: .center, spacing: 8) {
-                    Button { model.backToFile() } label: {
-                        Text("‹ FILE")
-                            .font(Typo.label(10, weight: .medium))
-                            .foregroundColor(Palette.inkDim)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 8)
-                    }
-                    .buttonStyle(.plain)
+        VStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                Button { model.backToFile() } label: {
+                    Text("‹ FILE")
+                        .font(Typo.label(10, weight: .medium))
+                        .foregroundColor(Palette.inkDim)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.plain)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("DEDUCTION TABLE")
-                            .font(Typo.label(11, weight: .semibold))
-                            .tracking(1.4)
-                            .foregroundColor(Accent.dyatlov.color(0.95))
-                        Text("\(spec.label) · \(spec.title)")
-                            .font(Typo.prose(11))
-                            .foregroundColor(Palette.inkFaint)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 4)
-                    Text("\(progress.mistakes) MISJUDGEMENTS · \(progress.hintsUsed) HINTS")
-                        .font(Typo.label(8))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("DEDUCTION TABLE")
+                        .font(Typo.label(11, weight: .semibold))
+                        .tracking(1.2)
+                        .foregroundColor(Accent.dyatlov.color(0.95))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("\(spec.label) · \(spec.title)")
+                        .font(Typo.prose(11))
                         .foregroundColor(Palette.inkFaint)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.65)
+                        .minimumScaleFactor(0.75)
                 }
+                Spacer(minLength: 4)
+                Text("\(progress.mistakes) MISJUDGEMENTS · \(progress.hintsUsed) HINTS")
+                    .font(Typo.label(8))
+                    .foregroundColor(Palette.inkFaint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+            }
 
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 9) {
-                        DeductionLedger(progress: progress)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 9) {
+                    DeductionLedger(progress: progress)
 
-                        AxisPicker(axis: .who, progress: progress, solved: progress.solved) { value in
-                            model.select(value, axis: .who)
-                        }
-                        AxisPicker(axis: .time, progress: progress, solved: progress.solved) { value in
-                            model.select(value, axis: .time)
-                        }
-                        AxisPicker(axis: .why, progress: progress, solved: progress.solved) { value in
-                            model.select(value, axis: .why)
-                        }
+                    AxisPicker(axis: .who, progress: progress, solved: progress.solved) { value in
+                        model.select(value, axis: .who)
                     }
-                    .padding(.bottom, 4)
+                    AxisPicker(axis: .time, progress: progress, solved: progress.solved) { value in
+                        model.select(value, axis: .time)
+                    }
+                    AxisPicker(axis: .why, progress: progress, solved: progress.solved) { value in
+                        model.select(value, axis: .why)
+                    }
                 }
+                .padding(.bottom, 4)
+            }
 
-                messagePanel
+            messagePanel
 
-                HStack(spacing: 8) {
-                    DyatlovButton(title: "ASK FOR A HINT",
-                                  subtitle: "ONE CELL · CERTAINLY WRONG",
-                                  primary: false,
-                                  enabled: !progress.solved) {
-                        model.askForHint()
-                    }
-                    DyatlovButton(title: "SUBMIT DEDUCTION",
-                                  subtitle: progress.solved ? "CASE CLOSED" : "CHECK ALL THREE CELLS",
-                                  primary: true,
-                                  enabled: !progress.solved) {
-                        model.submit()
-                    }
+            HStack(spacing: 8) {
+                DyatlovButton(title: "ASK FOR A HINT",
+                              subtitle: "ONE CELL · CERTAINLY WRONG",
+                              primary: false,
+                              enabled: !progress.solved) {
+                    model.askForHint()
+                }
+                DyatlovButton(title: "SUBMIT DEDUCTION",
+                              subtitle: progress.solved ? "CASE CLOSED" : "CHECK ALL THREE CELLS",
+                              primary: true,
+                              enabled: !progress.solved) {
+                    model.submit()
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 2)
-            .padding(.bottom, 6)
-            .frame(width: min(geo.size.width - 28, 720))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .padding(.horizontal, 14)
+        .padding(.top, 2)
+        .padding(.bottom, 6)
+        .frame(maxWidth: 720)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var messagePanel: some View {
