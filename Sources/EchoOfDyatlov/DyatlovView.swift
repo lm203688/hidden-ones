@@ -11,6 +11,7 @@ struct DyatlovRootView: View {
         ZStack {
             Palette.void.ignoresSafeArea()
             IceBackdrop(previewMode: model.previewMode)
+                .dyatlovFilmGrain(0.045)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
@@ -28,7 +29,6 @@ struct DyatlovRootView: View {
                     .transition(.opacity)
             }
         }
-        .dyatlovFilmGrain(0.045)
     }
 }
 

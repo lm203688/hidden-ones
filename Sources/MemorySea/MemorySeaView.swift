@@ -11,6 +11,7 @@ struct MemorySeaRootView: View {
         ZStack {
             Palette.void.ignoresSafeArea()
             SeaBackdrop(previewMode: model.previewMode)
+                .memoryFilmGrain(0.045)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
@@ -23,7 +24,6 @@ struct MemorySeaRootView: View {
                 MemoryArchiveView(model: model)
             }
         }
-        .memoryFilmGrain(0.045)
     }
 }
 
