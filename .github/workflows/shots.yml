@@ -23,7 +23,7 @@ jobs:
       - name: Build both apps for simulator
         run: |
           set -o pipefail
-          for SCHEME in CoreEcho Silent144 DeadMound Tinnitus; do
+          for SCHEME in CoreEcho Silent144 DeadMound Tinnitus MemorySea EchoOfDyatlov; do
             echo "::group::build $SCHEME"
             xcodebuild -project HiddenOnes.xcodeproj -scheme "$SCHEME" -configuration Debug \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
@@ -40,10 +40,14 @@ jobs:
           SILENT=build/Build/Products/Debug-iphonesimulator/Silent144.app
           MOUND=build/Build/Products/Debug-iphonesimulator/DeadMound.app
           RING=build/Build/Products/Debug-iphonesimulator/Tinnitus.app
+          MEMORY=build/Build/Products/Debug-iphonesimulator/MemorySea.app
+          DYATLOV=build/Build/Products/Debug-iphonesimulator/EchoOfDyatlov.app
           CORE_ID=com.lixing.hiddenones.coreecho
           SILENT_ID=com.lixing.hiddenones.silent144
           MOUND_ID=com.lixing.hiddenones.deadmound
           RING_ID=com.lixing.hiddenones.tinnitus
+          MEMORY_ID=com.lixing.hiddenones.memorysea
+          DYATLOV_ID=com.lixing.hiddenones.echoofdyatlov
           mkdir -p shots
 
           guarded () { perl -e 'alarm shift; exec @ARGV' "$@"; }
@@ -65,6 +69,8 @@ jobs:
             guarded 180 xcrun simctl install "$UDID" "$SILENT"
             guarded 180 xcrun simctl install "$UDID" "$MOUND"
             guarded 180 xcrun simctl install "$UDID" "$RING"
+            guarded 180 xcrun simctl install "$UDID" "$MEMORY"
+            guarded 180 xcrun simctl install "$UDID" "$DYATLOV"
             echo "::endgroup::"
           }
 
@@ -92,6 +98,12 @@ jobs:
             shoot "$RING_ID" play      "${PREFIX}-tinnitus-play.png" 6
             shoot "$RING_ID" result    "${PREFIX}-tinnitus-result.png" 6
             shoot "$RING_ID" free      "${PREFIX}-tinnitus-free.png" 6
+            shoot "$MEMORY_ID" board   "${PREFIX}-memory-board.png" 6
+            shoot "$MEMORY_ID" merge   "${PREFIX}-memory-merge.png" 6
+            shoot "$MEMORY_ID" archive "${PREFIX}-memory-archive.png" 6
+            shoot "$DYATLOV_ID" file   "${PREFIX}-dyatlov-file.png" 6
+            shoot "$DYATLOV_ID" deduce "${PREFIX}-dyatlov-deduce.png" 6
+            shoot "$DYATLOV_ID" solved "${PREFIX}-dyatlov-solved.png" 6
           }
 
           boot "iPhone 16 Pro Max"

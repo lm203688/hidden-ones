@@ -1,4 +1,4 @@
-# Hidden Ones — shared engine and the first four titles
+# Hidden Ones — shared engine and six titles
 
 The engineering half of the ten-game line built on the *Hidden Ones* novels.
 Everything here is generated, signed and shipped from CI; no Xcode on the
@@ -17,6 +17,10 @@ Sources/DeadMoundCore       G01 survivor rules: RNG, heroes, 28 weapons, talents
 Sources/DeadMound           G01 app shell — Canvas arena, HUD, level-up picker, stick
 Sources/TinnitusCore        G02 waveform model, scoring, 4-act catalogue, WAV export
 Sources/Tinnitus            G02 app shell — oscilloscope Canvas, knobs, AVAudioEngine voice
+Sources/MemorySeaCore       G08 merge board, 60-tier chain, 120 orders, 40 narratives
+Sources/MemorySea           G08 app shell — 5×6 board, caustic shader, archive
+Sources/DyatlovCore         G03 12 case files, 9 witnesses, unique-solution proof
+Sources/EchoOfDyatlov       G03 app shell — tent section, clue cards, deduction table
 Tests                       XCTest target against the game rules
 .github/workflows/build.yml test + simulator builds + screenshots on every push
 .github/workflows/shots.yml two-device store screenshots via `--screen=` fixtures
@@ -79,6 +83,22 @@ normalised waveform overlap, not a beat clock; three difficulties trade coarse
 knobs and a 0.86 threshold for fine knobs and 0.96. Clearing all forty on
 Murmur opens Free Shaping, where ten captured steps become a thirty-second
 mono 16-bit WAV export and share sheet. Price $2.99.
+
+## G08 Memory Sea
+
+Merge recovered memory fragments on a 5×6 board: sixty tiers, five chapters,
+120 client orders and forty narrative pages (one unlocked every three orders,
+independent of board shape). Tidal Draw is unlimited and Release always opens
+space, so there is no energy, timer or hard deadlock. Price $3.99.
+
+## G03 Echo of Dyatlov
+
+Twelve frozen scenes across three chapters, each with nine fictional expedition
+members, four evidence cards, two contradictory statements and one deduction
+table: WHO, WHEN, WHY. Every wrong option is ruled out by the clue graph (data
+level unique-solution proof); wrong submissions are recorded, not penalised, and
+hints only mark a guaranteed-wrong cell. Cases 11 and 12 are synthesis files
+that fold the first ten scenes together. Price $3.99.
 
 ## Build locally (if you ever have a Mac)
 

@@ -13,6 +13,8 @@ on:
           - Silent144
           - DeadMound
           - Tinnitus
+          - MemorySea
+          - EchoOfDyatlov
 
 jobs:
   record:
@@ -49,6 +51,8 @@ jobs:
             Silent144) BUNDLE=com.lixing.hiddenones.silent144; SEGMENTS="campaign battle late" ;;
             DeadMound) BUNDLE=com.lixing.hiddenones.deadmound; SEGMENTS="field surge levelup talents" ;;
             Tinnitus)  BUNDLE=com.lixing.hiddenones.tinnitus;  SEGMENTS="play result free title" ;;
+            MemorySea) BUNDLE=com.lixing.hiddenones.memorysea; SEGMENTS="board merge archive" ;;
+            EchoOfDyatlov) BUNDLE=com.lixing.hiddenones.echoofdyatlov; SEGMENTS="file deduce solved" ;;
           esac
           APP="build/Build/Products/Debug-iphonesimulator/$SCHEME.app"
           UDID=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro Max" | head -1 \

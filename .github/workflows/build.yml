@@ -91,6 +91,28 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Build Memory Sea
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme MemorySea \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Echo of Dyatlov
+        run: |
+          xcodebuild build \
+            -project HiddenOnes.xcodeproj \
+            -scheme EchoOfDyatlov \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Capture a screenshot
         run: |
           set -euo pipefail
@@ -129,7 +151,7 @@ jobs:
       - name: Capture Dead Mound and Tinnitus screenshots
         run: |
           set -euo pipefail
-          for SPEC in "DeadMound:com.lixing.hiddenones.deadmound:dead-mound:field" "Tinnitus:com.lixing.hiddenones.tinnitus:tinnitus:play"; do
+          for SPEC in "DeadMound:com.lixing.hiddenones.deadmound:dead-mound:field" "Tinnitus:com.lixing.hiddenones.tinnitus:tinnitus:play" "MemorySea:com.lixing.hiddenones.memorysea:memory-sea:merge" "EchoOfDyatlov:com.lixing.hiddenones.echoofdyatlov:echo-of-dyatlov:deduce"; do
             APPNAME=$(echo "$SPEC" | cut -d: -f1)
             BUNDLE=$(echo "$SPEC" | cut -d: -f2)
             SLUG=$(echo "$SPEC" | cut -d: -f3)
