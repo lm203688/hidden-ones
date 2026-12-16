@@ -125,8 +125,10 @@ public final class DeadMoundModel: ObservableObject {
         objectWillChange.send()
     }
 
+    private var previewFrozen = false
+
     public func tick(_ dt: Double) {
-        guard let run else { return }
+        guard let run, !previewFrozen else { return }
         if run.phase == .running {
             run.tick(dt)
             audioClock += dt
@@ -182,6 +184,7 @@ extension DeadMoundModel {
             }
             run = r
             lastResult = nil
+            previewFrozen = name != "levelup"
             screen = .run
             ResonanceSynth.shared.start()
         default:
