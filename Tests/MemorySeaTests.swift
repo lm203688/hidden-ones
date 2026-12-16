@@ -206,8 +206,9 @@ final class MemorySeaTests: XCTestCase {
     }
 
     func testStuckDetectionAndReleaseEscape() {
-        // Full board with only distinct tiers 0…29: no pair, no deliverable.
-        let full = (0..<30).map { Int?.some($0) }
+        // Full board with only distinct tiers 1…30: no pair, and the current
+        // order needs tier 0, so there is no deliverable and no merge.
+        let full = (1...30).map { Int?.some($0) }
         var s = state(cells: full)
         XCTAssertTrue(s.isStuck)
         XCTAssertFalse(s.hasAnyMerge)
@@ -218,9 +219,9 @@ final class MemorySeaTests: XCTestCase {
     }
 
     func testFullBoardWithDeliverableIsNotStuck() {
-        // Order 0 needs one tier-0 fragment. Fill 30 distinct tiers but include 0.
-        var cells = (0..<30).map { Int?.some($0) }
-        cells[29] = 0
+        // Order 0 needs one tier-0 fragment. Fill 30 distinct tiers including 0:
+        // no pair exists, but the deliverable order is still a legal move.
+        let cells = (0..<30).map { Int?.some($0) }
         let s = state(cells: cells)
         XCTAssertFalse(s.hasAnyMerge)
         XCTAssertFalse(s.isStuck, "a deliverable order is still a legal move")

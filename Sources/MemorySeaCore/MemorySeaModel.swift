@@ -500,7 +500,7 @@ public struct MemorySeaState: Codable, Equatable, Sendable {
         guard order.id == currentOrderIndex, canDeliver(order) else { return nil }
         for req in order.requirements {
             var remaining = req.count
-            for i in stride(from: cells.count - 1, through: 0, by: -1) {
+            for i in 0..<cells.count {
                 if remaining == 0 { break }
                 if cells[i] == req.tier {
                     cells[i] = nil
